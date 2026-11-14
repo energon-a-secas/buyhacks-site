@@ -37,6 +37,10 @@ export function renderChips() {
 }
 
 const FRESHNESS_OPEN_KEY = "buyhacks-whatsnew-open";
+// "New" is read from each entry's own date, never from how many rows the panel
+// holds: the pill counts tips and products added in the last 30 days, and it
+// is left out when there are none, so months-old entries are never called new.
+const NEW_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
 
 function freshnessIsOpen() {
   try {
@@ -104,6 +108,12 @@ export function renderFreshnessSection() {
       </div>`
     : "";
 
+  const now = Date.now();
+  const fresh = [...tips, ...newest].filter((entry) => {
+    const at = entry.createdAt ?? entry._creationTime;
+    return typeof at === "number" && now - at < NEW_WINDOW_MS;
+  }).length;
+
   const open = freshnessIsOpen();
   const chevron = `<svg class="freshness-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>`;
 
@@ -111,7 +121,7 @@ export function renderFreshnessSection() {
     <details class="freshness-disclosure"${open ? " open" : ""}>
       <summary class="freshness-summary">
         <span class="freshness-summary-title">What's new</span>
-        ${newest.length ? `<span class="freshness-count">${newest.length} new</span>` : ""}
+        ${fresh ? `<span class="freshness-count">${fresh} new</span>` : ""}
         ${chevron}
       </summary>
       <div class="freshness-grid">${tipsHtml}${newestHtml}</div>
