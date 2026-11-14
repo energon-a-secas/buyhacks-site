@@ -40,6 +40,8 @@ const FRESHNESS_OPEN_KEY = "buyhacks-whatsnew-open";
 // "New" is read from each entry's own date, never from how many rows the panel
 // holds: the pill counts tips and products added in the last 30 days, and it
 // is left out when there are none, so months-old entries are never called new.
+// The panel's own title and headings only order the entries ("newest"); they
+// never claim recency, which only the pill and each entry's age can show.
 const NEW_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
 
 function freshnessIsOpen() {
@@ -66,7 +68,7 @@ export function renderFreshnessSection() {
 
   const tipsHtml = tips.length
     ? `<div class="freshness-col">
-        <h3 class="freshness-heading">Recent tips</h3>
+        <h3 class="freshness-heading">Tips</h3>
         <ul class="freshness-list">
           ${tips
             .map((t) => {
@@ -85,7 +87,7 @@ export function renderFreshnessSection() {
 
   const newestHtml = newest.length
     ? `<div class="freshness-col">
-        <h3 class="freshness-heading">Newest products</h3>
+        <h3 class="freshness-heading">Products</h3>
         <ul class="freshness-new-list">
           ${newest
             .map((p) => {
@@ -113,6 +115,7 @@ export function renderFreshnessSection() {
     const at = entry.createdAt ?? entry._creationTime;
     return typeof at === "number" && now - at < NEW_WINDOW_MS;
   }).length;
+  const title = tips.length && newest.length ? "Newest tips and products" : tips.length ? "Newest tips" : "Newest products";
 
   const open = freshnessIsOpen();
   const chevron = `<svg class="freshness-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>`;
@@ -120,7 +123,7 @@ export function renderFreshnessSection() {
   host.innerHTML = `<section class="freshness-card">
     <details class="freshness-disclosure"${open ? " open" : ""}>
       <summary class="freshness-summary">
-        <span class="freshness-summary-title">What's new</span>
+        <span class="freshness-summary-title">${title}</span>
         ${fresh ? `<span class="freshness-count">${fresh} new</span>` : ""}
         ${chevron}
       </summary>
