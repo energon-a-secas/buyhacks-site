@@ -115,6 +115,7 @@ export function renderFreshnessSection() {
     const at = entry.createdAt ?? entry._creationTime;
     return typeof at === "number" && now - at < NEW_WINDOW_MS;
   }).length;
+  const latest = Math.max(...[...tips, ...newest].map((entry) => entry.createdAt ?? entry._creationTime ?? 0));
   const title = tips.length && newest.length ? "Newest tips and products" : tips.length ? "Newest tips" : "Newest products";
 
   const open = freshnessIsOpen();
@@ -124,7 +125,7 @@ export function renderFreshnessSection() {
     <details class="freshness-disclosure"${open ? " open" : ""}>
       <summary class="freshness-summary">
         <span class="freshness-summary-title">${title}</span>
-        ${fresh ? `<span class="freshness-count">${fresh} new</span>` : ""}
+        ${fresh ? `<span class="freshness-count">${fresh} new</span>` : `<span class="freshness-last">Last added ${timeAgo(latest)}</span>`}
         ${chevron}
       </summary>
       <div class="freshness-grid">${tipsHtml}${newestHtml}</div>
